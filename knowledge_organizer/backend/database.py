@@ -14,6 +14,7 @@ async def get_db() -> aiosqlite.Connection:
     """获取 SQLite 数据库连接。"""
     db = await aiosqlite.connect(str(DB_PATH))
     db.row_factory = aiosqlite.Row
+    await db.execute("PRAGMA journal_mode=WAL")
     return db
 
 
