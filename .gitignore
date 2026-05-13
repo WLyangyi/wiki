@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+
+# Flutter / Dart
+flutter_app/.dart_tool/
+flutter_app/.packages
+flutter_app/.pub/
+flutter_app/build/
+flutter_app/.flutter-plugins
+flutter_app/.flutter-plugins-dependencies
+flutter_app/pubspec.lock
+flutter_app/.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude local settings
+.claude/settings.local.json
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Data (keep directory structure via .gitkeep, ignore content files)
+knowledge_organizer/data/**/*.md
+knowledge_organizer/data/**/*.txt
+knowledge_organizer/data/**/*.mp3
+knowledge_organizer/data/**/*.mp4
+knowledge_organizer/data/**/*.wav
+
+# Flutter platform specific
+flutter_app/android/.gradle/
+flutter_app/android/build/
+flutter_app/android/local.properties
+flutter_app/ios/Pods/
+flutter_app/ios/.symlinks/
