@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
+from routers import fetch, process, articles, qa, settings
 
 
 @asynccontextmanager
@@ -18,6 +19,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="知识整理助手 API", version="0.1.0", lifespan=lifespan)
 
+# CORS — MVP 阶段允许所有来源（Flutter 同机运行 localhost:8000）
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -25,6 +27,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── 路由注册 ──────────────────────────────────────────────
+app.include_router(fetch.router)       # POST /api/fetch
+app.include_router(process.router)     # POST /api/process
+app.include_router(articles.router)    # GET/DELETE /api/articles, /api/articles/{id}
+app.include_router(qa.router)          # POST /api/qa (SSE)
+app.include_router(settings.router)    # GET/PUT /api/settings, PUT /api/settings/password
 
 
 @app.get("/health")

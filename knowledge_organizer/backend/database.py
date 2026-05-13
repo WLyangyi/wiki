@@ -1,3 +1,5 @@
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "_lib"))
 """数据库初始化和连接管理模块。"""
 
 from pathlib import Path

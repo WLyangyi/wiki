@@ -41,6 +41,9 @@ knowledge_organizer/data/**/*.mp3
 knowledge_organizer/data/**/*.mp4
 knowledge_organizer/data/**/*.wav
 
+# Vendored dependencies (sandbox workaround)
+knowledge_organizer/backend/_lib/
+
 # Flutter platform specific
 flutter_app/android/.gradle/
 flutter_app/android/build/
