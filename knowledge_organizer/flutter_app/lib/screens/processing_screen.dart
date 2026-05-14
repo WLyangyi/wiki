@@ -134,8 +134,8 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                     : const SizedBox()),
                 if (index < steps.length - 1) Expanded(child: Container(
                   height: 2,
-                  color: isCompleted ? const Color(0xFF6C63FF) : Colors.white.withAlpha(20)))),
-              const SizedBox(height: 4),
+                  color: isCompleted ? const Color(0xFF6C63FF) : Colors.white.withAlpha(20))),
+              ]),
               Text(step.label, style: TextStyle(
                 color: isCurrent ? const Color(0xFF6C63FF) : isCompleted ? const Color(0xFF00D9FF) : Colors.white.withAlpha(60),
                 fontSize: 10, fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400))

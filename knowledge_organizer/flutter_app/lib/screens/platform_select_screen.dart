@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PlatformSelectScreen extends StatelessWidget {
   const PlatformSelectScreen({super.key});

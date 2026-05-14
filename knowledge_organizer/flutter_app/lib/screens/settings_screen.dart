@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../services/secure_storage_service.dart';
 import '../providers/auth_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -81,11 +80,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final storage = ref.read(secureStorageProvider);
     final storedPwd = await storage.readPassword();
     if (storedPwd != null && storedPwd != oldPwd) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: const Text('旧密码不正确'),
-          backgroundColor: const Color(0xFFFF6B6B),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: const Text('旧密码不正确'),
+            backgroundColor: const Color(0xFFFF6B6B),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+      }
       return;
     }
     await storage.savePassword(newPwd);
@@ -100,8 +101,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Text('密码已更新')]),
           backgroundColor: const Color(0xFF1A1F3A),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))));}}
-@override
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0E21),

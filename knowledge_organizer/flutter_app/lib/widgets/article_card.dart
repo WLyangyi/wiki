@@ -35,72 +35,71 @@ class ArticleCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Material(
-            color: const Color(0xFF1A1F3A),
+          color: const Color(0xFF1A1F3A),
+          borderRadius: BorderRadius.circular(16),
+          elevation: 8,
+          shadowColor: const Color(0xFF6C63FF).withAlpha(30),
+          child: InkWell(
+            onTap: article.isDone || article.isFailed ? onTap : null,
             borderRadius: BorderRadius.circular(16),
-            elevation: 8,
-            shadowColor: const Color(0xFF6C63FF).withAlpha(30),
-            child: InkWell(
-              onTap: article.isDone || article.isFailed ? onTap : null,
-              borderRadius: BorderRadius.circular(16),
-              splashColor: const Color(0xFF6C63FF).withAlpha(30),
-              highlightColor: const Color(0xFF6C63FF).withAlpha(15),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 32, height: 32,
-                          decoration: BoxDecoration(color: _platformColor.withAlpha(30), borderRadius: BorderRadius.circular(8)),
-                          child: Icon(_platformIcon, color: _platformColor, size: 18),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(article.platformLabel,
-                          style: TextStyle(color: _platformColor, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.3)),
-                        if (statusBadge != null) ...[
-                          const SizedBox(width: 10), statusBadge,
-                        ],
+            splashColor: const Color(0xFF6C63FF).withAlpha(30),
+            highlightColor: const Color(0xFF6C63FF).withAlpha(15),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 32, height: 32,
+                        decoration: BoxDecoration(color: _platformColor.withAlpha(30), borderRadius: BorderRadius.circular(8)),
+                        child: Icon(_platformIcon, color: _platformColor, size: 18),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(article.platformLabel,
+                        style: TextStyle(color: _platformColor, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.3)),
+                      if (statusBadge != null) ...[
+                        const SizedBox(width: 10), statusBadge,
                       ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      article.title.isNotEmpty ? article.title : '无标题',
-                      maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600, height: 1.4, letterSpacing: 0.2),
-                    ),
-                    if (article.summary != null && article.summary!.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(article.summary!, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white.withAlpha(140), fontSize: 14, height: 1.5)),
                     ],
-                    if (article.tags.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Wrap(spacing: 6, runSpacing: 6,
-                        children: article.tags.map((tag) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF6C63FF).withAlpha(30),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFF6C63FF).withAlpha(60)),
-                            ),
-                            child: Text(tag, style: const TextStyle(color: Color(0xFFB4AFFF), fontSize: 11, fontWeight: FontWeight.w500)),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    article.title.isNotEmpty ? article.title : '无标题',
+                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600, height: 1.4, letterSpacing: 0.2),
+                  ),
+                  if (article.summary != null && article.summary!.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(article.summary!, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withAlpha(140), fontSize: 14, height: 1.5)),
+                  ],
+                  if (article.tags.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: Text(
-                        DateFormat('yyyy-MM-dd HH:mm').format(article.createdAt),
-                        style: TextStyle(color: Colors.white.withAlpha(80), fontSize: 12),
-                      ),
+                    Wrap(spacing: 6, runSpacing: 6,
+                      children: article.tags.map((tag) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6C63FF).withAlpha(30),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFF6C63FF).withAlpha(60)),
+                          ),
+                          child: Text(tag, style: const TextStyle(color: Color(0xFFB4AFFF), fontSize: 11, fontWeight: FontWeight.w500)),
+                        );
+                      }).toList(),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Text(
+                      DateFormat('yyyy-MM-dd HH:mm').format(article.createdAt),
+                      style: TextStyle(color: Colors.white.withAlpha(80), fontSize: 12),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -108,13 +107,17 @@ class ArticleCard extends StatelessWidget {
       ),
     );
   }
-}
-IconData get _platformIcon {
+
+  IconData get _platformIcon {
     switch (article.platform) {
-      case 'wechat': return Icons.chat_bubble;
-      case 'douyin': return Icons.music_note;
-      case 'bilibili': return Icons.play_circle;
-      default: return Icons.link;
+      case 'wechat':
+        return Icons.chat_bubble;
+      case 'douyin':
+        return Icons.music_note;
+      case 'bilibili':
+        return Icons.play_circle;
+      default:
+        return Icons.link;
     }
   }
 
@@ -129,8 +132,7 @@ IconData get _platformIcon {
           border: Border.all(color: const Color(0xFFFF6B6B).withAlpha(60)),
         ),
         child: const Text('失败',
-          style: TextStyle(color: Color(0xFFFF6B6B), fontSize: 11, fontWeight: FontWeight.w600)),
-      );
+          style: TextStyle(color: Color(0xFFFF6B6B), fontSize: 11, fontWeight: FontWeight.w600)));
     }
     return null;
   }

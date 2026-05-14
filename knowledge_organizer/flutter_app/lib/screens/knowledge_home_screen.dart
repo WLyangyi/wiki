@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/article.dart';
 import '../providers/article_list_provider.dart';
 import '../widgets/article_card.dart';
 import '../widgets/shimmer_loading.dart';
@@ -79,7 +78,7 @@ class _KnowledgeHomeScreenState extends ConsumerState<KnowledgeHomeScreen> {
                 begin: Alignment.topLeft, end: Alignment.bottomRight)),
             child: const Icon(Icons.add, color: Colors.white, size: 28))),
       ),
-    ));
+    );
   }
 
   String get _platformLabel {
@@ -107,7 +106,8 @@ class _KnowledgeHomeScreenState extends ConsumerState<KnowledgeHomeScreen> {
               style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 1)),
             const SizedBox(height: 4),
             Text('你的个人知识库',
-              style: TextStyle(color: Colors.white.withAlpha(180), fontSize: 13))]))),
+              style: TextStyle(color: Colors.white.withAlpha(180), fontSize: 13)),
+          ])),
         Padding(padding: const EdgeInsets.all(16),
           child: Row(children: [
             _buildFilterChip('全部', null), const SizedBox(width: 8),
@@ -123,7 +123,7 @@ class _KnowledgeHomeScreenState extends ConsumerState<KnowledgeHomeScreen> {
           onTap: () { Navigator.pop(context); Navigator.pushNamed(context, '/settings'); }),
         ListTile(leading: const Icon(Icons.info_outline, color: Color(0xFF8892B0)),
           title: const Text('关于', style: TextStyle(color: Colors.white)),
-          onTap: () => Navigator.pop(context))]))));
+          onTap: () => Navigator.pop(context))])));
   }
 
   Widget _buildFilterChip(String label, String? platform) {
@@ -140,7 +140,7 @@ class _KnowledgeHomeScreenState extends ConsumerState<KnowledgeHomeScreen> {
         border: Border.all(color: isSelected ? const Color(0xFF6C63FF) : Colors.white.withAlpha(20))),
       child: Text(label, style: TextStyle(
         color: isSelected ? const Color(0xFF6C63FF) : Colors.white.withAlpha(140),
-        fontSize: 12, fontWeight: FontWeight.w500)))));
+        fontSize: 12, fontWeight: FontWeight.w500))));
   }
 
   Widget _buildBody(ArticleListState state) {
