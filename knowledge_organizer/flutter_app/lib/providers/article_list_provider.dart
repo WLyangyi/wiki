@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/article.dart';
 import '../services/api_service.dart';
 
-final apiServiceProvider = Provider<ApiService>((ref) => ApiService());
-
 class ArticleListState {
   final List<Article> articles;
   final bool isLoading;

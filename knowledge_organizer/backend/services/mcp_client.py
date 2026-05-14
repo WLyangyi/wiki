@@ -3,14 +3,14 @@
 职责：
 - 根据 URL/平台路由到对应的 MCP Server（WeChat / Douyin / Bilibili）
 - 提供统一接口：预览获取 / 内容抓取 / 字幕提取
-- MVP 阶段返回占位数据，后续替换为真实 HTTP 调用
+- MCP Server 不可用时自动回退到占位数据
 
 MCP Server 通信：
-    MCP Server 为独立进程，提供 HTTP 或 MCP 协议接口。
+    MCP Server 为独立进程，提供 HTTP 接口。
     地址通过数据库 settings 表配置（mcp_*_base_url），默认 localhost 不同端口。
-    MVP 阶段 MCP Server 未实现时，所有方法返回占位数据。
 """
 
+import logging
 from __future__ import annotations
 
 import hashlib
@@ -34,6 +34,8 @@ PLATFORM_LABELS: dict[str, str] = {
     "bilibili": "B站",
 }
 
+logger = logging.getLogger(__name__)
+
 
 # ── 辅助 ────────────────────────────────────────────────────────
 def _make_id(url: str, prefix: str = "preview") -> str:
@@ -50,15 +52,17 @@ class MCPClient:
         platform: 目标平台标识（wechat / douyin / bilibili）
         base_url: MCP Server 基础地址，默认根据平台取 localhost + 端口
         timeout: HTTP 请求超时秒数
+        fallback_on_error: 当 MCP Server 不可用时是否回退到占位数据
     """
 
-    __slots__ = ("platform", "base_url", "timeout", "_client")
+    __slots__ = ("platform", "base_url", "timeout", "fallback_on_error", "_client")
 
     def __init__(
         self,
         platform: str,
         base_url: str | None = None,
         timeout: float = 30.0,
+        fallback_on_error: bool = True,
     ) -> None:
         if platform not in ALLOWED_PLATFORMS:
             raise ValueError(
@@ -67,6 +71,7 @@ class MCPClient:
         self.platform = platform
         self.base_url = base_url or f"http://127.0.0.1:{DEFAULT_MCP_PORTS[platform]}"
         self.timeout = timeout
+        self.fallback_on_error = fallback_on_error
         self._client: httpx.AsyncClient | None = None
 
     async def _get_client(self) -> httpx.AsyncClient:
@@ -101,15 +106,25 @@ class MCPClient:
             - platform: 平台标识
             - url: 原始链接
         """
-        # TODO: 后续替换为真实 HTTP 调用
-        # client = await self._get_client()
-        # resp = await client.post(
-        #     f"{self.base_url}/preview", json={"url": url}
-        # )
-        # resp.raise_for_status()
-        # return resp.json()["data"]
-
-        return self._placeholder_preview(url)
+        try:
+            client = await self._get_client()
+            resp = await client.post(
+                f"{self.base_url}/preview", json={"url": url}
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            logger.debug(f"MCP Server {self.platform} 预览获取成功: {url[:30]}...")
+            return data
+        except httpx.HTTPError as e:
+            logger.warning(f"MCP Server {self.platform} 预览获取失败 ({e})，回退到占位数据")
+            if self.fallback_on_error:
+                return self._placeholder_preview(url)
+            raise
+        except Exception as e:
+            logger.error(f"MCP Server {self.platform} 预览获取异常 ({e})")
+            if self.fallback_on_error:
+                return self._placeholder_preview(url)
+            raise
 
     async def fetch_content(self, url: str) -> dict[str, Any]:
         """抓取完整正文内容（含图片/视频描述），不保存文件。
@@ -125,15 +140,25 @@ class MCPClient:
             - images: 图片 URL 列表
             - video_url: 视频/音频 URL（可为 None）
         """
-        # TODO: 后续替换为真实 HTTP 调用
-        # client = await self._get_client()
-        # resp = await client.post(
-        #     f"{self.base_url}/fetch", json={"url": url}
-        # )
-        # resp.raise_for_status()
-        # return resp.json()["data"]
-
-        return self._placeholder_content(url)
+        try:
+            client = await self._get_client()
+            resp = await client.post(
+                f"{self.base_url}/fetch", json={"url": url}
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            logger.debug(f"MCP Server {self.platform} 内容抓取成功: {url[:30]}...")
+            return data
+        except httpx.HTTPError as e:
+            logger.warning(f"MCP Server {self.platform} 内容抓取失败 ({e})，回退到占位数据")
+            if self.fallback_on_error:
+                return self._placeholder_content(url)
+            raise
+        except Exception as e:
+            logger.error(f"MCP Server {self.platform} 内容抓取异常 ({e})")
+            if self.fallback_on_error:
+                return self._placeholder_content(url)
+            raise
 
     async def extract_subtitle(self, video_url: str) -> dict[str, Any]:
         """从视频 URL 提取字幕/转写文本。
@@ -149,21 +174,25 @@ class MCPClient:
             - segments: 带时间戳的片段列表（可为空列表）
             - error: 错误信息（仅失败时）
         """
-        # TODO: 后续替换为真实 HTTP 调用
-        # client = await self._get_client()
-        # resp = await client.post(
-        #     f"{self.base_url}/subtitle", json={"video_url": video_url}
-        # )
-        # resp.raise_for_status()
-        # return resp.json()["data"]
-
-        return {
-            "success": True,
-            "text": "（占位字幕：MCP Server 尚未实现）",
-            "source": "builtin",
-            "segments": [],
-            "error": None,
-        }
+        try:
+            client = await self._get_client()
+            resp = await client.post(
+                f"{self.base_url}/subtitle", json={"video_url": video_url}
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            logger.debug(f"MCP Server {self.platform} 字幕提取成功: {video_url[:30]}...")
+            return data
+        except httpx.HTTPError as e:
+            logger.warning(f"MCP Server {self.platform} 字幕提取失败 ({e})，回退到占位数据")
+            if self.fallback_on_error:
+                return self._placeholder_subtitle()
+            raise
+        except Exception as e:
+            logger.error(f"MCP Server {self.platform} 字幕提取异常 ({e})")
+            if self.fallback_on_error:
+                return self._placeholder_subtitle()
+            raise
 
     # ── MVP 占位数据 ─────────────────────────────────────────
 
@@ -200,6 +229,16 @@ class MCPClient:
             ),
             "images": [],
             "video_url": None,
+        }
+
+    def _placeholder_subtitle(self) -> dict[str, Any]:
+        """生成字幕占位数据。"""
+        return {
+            "success": True,
+            "text": f"（占位字幕：{PLATFORM_LABELS[self.platform]} MCP Server 尚未实现）",
+            "source": "builtin",
+            "segments": [],
+            "error": None,
         }
 
     # ── 静态工具方法 ─────────────────────────────────────────

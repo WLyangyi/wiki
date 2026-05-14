@@ -1,5 +1,6 @@
 """知识整理助手 FastAPI 应用入口。"""
 
+import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -7,24 +8,37 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
+from logging_config import setup_logging, get_logger
 from routers import fetch, process, articles, qa, settings
+
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """应用生命周期管理：启动时初始化数据库。"""
+    """应用生命周期管理：启动时初始化数据库和日志。"""
+    log_level = os.getenv("LOG_LEVEL", "INFO")
+    log_color = os.getenv("LOG_COLOR", "true").lower() == "true"
+    setup_logging(level=log_level, color=log_color)
+    
     await init_db()
+    logger.info("知识整理助手 API 启动成功")
     yield
 
 
 app = FastAPI(title="知识整理助手 API", version="0.1.0", lifespan=lifespan)
 
-# CORS — MVP 阶段允许所有来源（Flutter 同机运行 localhost:8000）
+# CORS 配置 - 从环境变量读取允许的来源
+allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:8000,http://localhost:5000,http://127.0.0.1:8000,http://127.0.0.1:5000"
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 

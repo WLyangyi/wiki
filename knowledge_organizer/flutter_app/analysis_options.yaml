@@ -21,8 +21,30 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # 代码风格规则
+    prefer_single_quotes: true
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    use_key_in_widget_constructors: true
+    
+    # 空安全规则
+    require_non_null_named_parameters: true
+    prefer_null_aware_method_calls: true
+    avoid_null_checks_in_equality_operators: true
+    
+    # 性能规则
+    avoid_unnecessary_containers: true
+    prefer_const_declarations: true
+    
+    # 错误预防规则
+    use_build_context_synchronously: true
+    avoid_print: true
+    avoid_debug_print: true
+    
+    # 文档规则
+    public_member_api_docs: true
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

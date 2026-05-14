@@ -7,9 +7,6 @@ class SecureStorageService {
 
   SecureStorageService() : _storage = const FlutterSecureStorage();
 
-  AndroidOptions get _androidOptions =>
-      const AndroidOptions(encryptedSharedPreferences: true);
-
   Future<void> savePassword(String password) async {
     await _storage.write(key: _passwordKey, value: password);
   }
